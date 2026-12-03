@@ -1,0 +1,133 @@
+####################################################################
+#  Register & Login Test (IDEA HTTP Client)
+#
+#  Usage:
+#    1. Start AuthApplication (port 8090)
+#    2. Click the green ▶ next to each request
+#    3. Copy token starting with eyJ from #1 response
+#    4. Paste token into the token: line of later requests
+####################################################################
+
+### 1. Admin Login - correct password
+POST http://localhost:8090/admin/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}
+
+### 2. Admin Login - wrong password
+POST http://localhost:8090/admin/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "wrong"
+}
+
+### 3. Admin Login - user not exist
+POST http://localhost:8090/admin/login
+Content-Type: application/json
+
+{
+  "username": "notexist",
+  "password": "123456"
+}
+
+### 4. Admin Login - disabled account
+POST http://localhost:8090/admin/login
+Content-Type: application/json
+
+{
+  "username": "disabled",
+  "password": "123456"
+}
+
+### 5. Get current user info (with admin token)
+GET http://localhost:8090/admin/info
+token: paste_your_admin_token_here
+
+### 6. Get current user info (no token)
+GET http://localhost:8090/admin/info
+
+### 7. Get current user info (user token fake admin)
+GET http://localhost:8090/admin/info
+token: paste_your_user_token_here
+
+### 8. Add admin employee
+POST http://localhost:8090/admin/employee
+Content-Type: application/json
+token: paste_your_admin_token_here
+
+{
+  "username": "wangwu",
+  "password": "123456",
+  "name": "王五",
+  "phone": "13800000002",
+  "role": "EMPLOYEE"
+}
+
+### 9. Add employee duplicate username
+POST http://localhost:8090/admin/employee
+Content-Type: application/json
+token: paste_your_admin_token_here
+
+{
+  "username": "wangwu",
+  "password": "123456",
+  "name": "王五2",
+  "phone": "13800000003",
+  "role": "EMPLOYEE"
+}
+
+### 10. Change password - wrong old password
+PUT http://localhost:8090/admin/password
+Content-Type: application/json
+token: paste_your_admin_token_here
+
+{
+  "oldPassword": "wrong",
+  "newPassword": "654321"
+}
+
+### 11. Send verify code (user side)
+POST http://localhost:8090/user/sendCode?phone=13800001111
+
+### 12. Send verify code (bad phone)
+POST http://localhost:8090/user/sendCode?phone=12345
+
+### 13. User login first time (register auto)
+POST http://localhost:8090/user/login
+Content-Type: application/json
+
+{
+  "phone": "13800001111",
+  "code": "123456"
+}
+
+### 14. User login second time
+POST http://localhost:8090/user/login
+Content-Type: application/json
+
+{
+  "phone": "13800001111",
+  "code": "123456"
+}
+
+### 15. User login wrong code
+POST http://localhost:8090/user/login
+Content-Type: application/json
+
+{
+  "phone": "13800001111",
+  "code": "000000"
+}
+
+### 16. Get current user info (user token)
+GET http://localhost:8090/user/info
+token: paste_your_user_token_here
+
+### 17. User info with admin token fake
+GET http://localhost:8090/user/info
+token: paste_your_admin_token_here
