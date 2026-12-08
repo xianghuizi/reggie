@@ -23,14 +23,14 @@ public class Result<T> implements Serializable {
 
     public static <T> Result<T> success() {
         Result<T> r = new Result<>();
-        r.code = 1;
+        r.code = 200;
         r.msg = "操作成功";
         return r;
     }
 
     public static <T> Result<T> success(T data) {
         Result<T> r = new Result<>();
-        r.code = 1;
+        r.code = 200;
         r.msg = "操作成功";
         r.data = data;
         return r;
@@ -38,7 +38,7 @@ public class Result<T> implements Serializable {
 
     public static <T> Result<T> success(String msg, T data) {
         Result<T> r = new Result<>();
-        r.code = 1;
+        r.code = 200;
         r.msg = msg;
         r.data = data;
         return r;
@@ -46,7 +46,7 @@ public class Result<T> implements Serializable {
 
     public static <T> Result<T> error(String msg) {
         Result<T> r = new Result<>();
-        r.code = 0;
+        r.code = 4001;
         r.msg = msg;
         return r;
     }
