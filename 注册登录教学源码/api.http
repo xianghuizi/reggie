@@ -131,3 +131,7 @@ token: paste_your_user_token_here
 ### 17. User info with admin token fake
 GET http://localhost:8090/user/info
 token: paste_your_admin_token_here
+
+### 18. 根据ID查询当前员工信息
+GET http://localhost:8090/admin/employee/2
+token: paste_your_admin_token_here
