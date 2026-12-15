@@ -17,6 +17,29 @@
     </select>
 
     <!--
+      带可选条件的列表查询。
+      <where> 会自动处理开头的 and，两个 <if> 都不成立时也不会留下孤零零的 where。
+      name 用 like 模糊匹配（找「王」能查出「王五」），status 是精确等值（只有 1 和 0）。
+      两个条件同时传时用 and 连接，所以四种组合都成立：
+        都不传 → 查全部
+        只传 name → 按姓名模糊
+        只传 status → 按状态筛选
+        都传 → 两个条件同时满足
+    -->
+    <select id="list" resultType="com.shiguang.takeout.entity.Employee">
+        select * from employee
+        <where>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by id
+    </select>
+
+    <!--
       新增账号。
       useGeneratedKeys="true" keyProperty="id"：插入后把自增主键回填到 employee.id，
       这样 service 里紧接着就能拿到新账号的 id。

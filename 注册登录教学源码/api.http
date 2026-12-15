@@ -3,9 +3,11 @@
 #
 #  Usage:
 #    1. Start AuthApplication (port 8090)
-#    2. Click the green ▶ next to each request
-#    3. Copy token starting with eyJ from #1 response
-#    4. Paste token into the token: line of later requests
+#    2. Run request #1 first (admin login): it stores the token as {{adminToken}}
+#    3. Run request #13 if you need {{userToken}} (user side)
+#    4. Then click the green ▶ next to any request below - no copy/paste needed
+#
+#  Note: the token value is a bare string, never wrap it in double quotes.
 ####################################################################
 
 ### 1. Admin Login - correct password
@@ -16,6 +18,8 @@ Content-Type: application/json
   "username": "admin",
   "password": "123456"
 }
+
+> {% client.global.set("adminToken", response.body.data.token) %}
 
 ### 2. Admin Login - wrong password
 POST http://localhost:8090/admin/login
@@ -46,19 +50,19 @@ Content-Type: application/json
 
 ### 5. Get current user info (with admin token)
 GET http://localhost:8090/admin/info
-token: paste_your_admin_token_here
+token: {{adminToken}}
 
 ### 6. Get current user info (no token)
 GET http://localhost:8090/admin/info
 
 ### 7. Get current user info (user token fake admin)
 GET http://localhost:8090/admin/info
-token: paste_your_user_token_here
+token: {{userToken}}
 
 ### 8. Add admin employee
 POST http://localhost:8090/admin/employee
 Content-Type: application/json
-token: paste_your_admin_token_here
+token: {{adminToken}}
 
 {
   "username": "wangwu",
@@ -71,7 +75,7 @@ token: paste_your_admin_token_here
 ### 9. Add employee duplicate username
 POST http://localhost:8090/admin/employee
 Content-Type: application/json
-token: paste_your_admin_token_here
+token: {{adminToken}}
 
 {
   "username": "wangwu",
@@ -84,7 +88,7 @@ token: paste_your_admin_token_here
 ### 10. Change password - wrong old password
 PUT http://localhost:8090/admin/password
 Content-Type: application/json
-token: paste_your_admin_token_here
+token: {{adminToken}}
 
 {
   "oldPassword": "wrong",
@@ -106,6 +110,8 @@ Content-Type: application/json
   "code": "123456"
 }
 
+> {% client.global.set("userToken", response.body.data.token) %}
+
 ### 14. User login second time
 POST http://localhost:8090/user/login
 Content-Type: application/json
@@ -126,12 +132,28 @@ Content-Type: application/json
 
 ### 16. Get current user info (user token)
 GET http://localhost:8090/user/info
-token: paste_your_user_token_here
+token: {{userToken}}
 
 ### 17. User info with admin token fake
 GET http://localhost:8090/user/info
-token: paste_your_admin_token_here
+token: {{adminToken}}
 
 ### 18. 根据ID查询当前员工信息
 GET http://localhost:8090/admin/employee/2
-token: paste_your_admin_token_here
+token: {{adminToken}}
+
+### 19. 员工列表 - 不带条件（查全部）
+GET http://localhost:8090/admin/employees
+token: {{adminToken}}
+
+### 20. 员工列表 - 只按姓名（模糊匹配）
+GET http://localhost:8090/admin/employees?name=店长
+token: {{adminToken}}
+
+### 21. 员工列表 - 只按状态（1 启用 / 0 禁用）
+GET http://localhost:8090/admin/employees?status=0
+token: {{adminToken}}
+
+### 22. 员工列表 - 姓名 + 状态（两个条件同时满足）
+GET http://localhost:8090/admin/employees?name=店长&status=1
+token: {{adminToken}}

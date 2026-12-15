@@ -12,6 +12,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.List;
+
 /**
  * 管理端账号业务：登录、新增账号、改密码
  */
@@ -67,6 +69,27 @@ public class EmployeeService {
             e.setPassword(null);
         }
         return e;
+    }
+
+    /**
+     * 带可选条件的列表
+     *
+     * name、status 传 null 就表示这一条不过滤，所以四种组合都能查：
+     *   都不传 → 全部账号
+     *   只传 name → 姓名模糊匹配
+     *   只传 status → 按启用/禁用筛选
+     *   都传 → 两个条件同时成立
+     *
+     * 两个细节：
+     *   1. 空字符串统一转成 null，否则 SQL 会拼出 name like '%%'，
+     *      虽然结果一样，但条件里多一条无意义的 where，也不利于看清真正生效的条件；
+     *   2. 列表里同样要抹掉密码哈希，不能因为「只是列表」就把 60 位哈希批量吐出去。
+     */
+    public List<Employee> list(String name, Integer status) {
+        String keyword = StringUtils.hasText(name) ? name.trim() : null;
+        List<Employee> list = employeeMapper.list(keyword, status);
+        list.forEach(e -> e.setPassword(null));
+        return list;
     }
 
     /**

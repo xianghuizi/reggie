@@ -9,7 +9,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * 管理端账号创建接口
@@ -55,5 +58,23 @@ public class EmployeeController {
     @GetMapping("/employee/{id}")
     public Result<Employee> getById(@PathVariable Long id) {
         return Result.success(employeeService.getById(id));
+    }
+
+    /**
+     * 带可选条件的员工列表
+     *
+     * 两个参数都是 required = false，不传或传空串都当作「不过滤」：
+     *   GET /admin/employees                       → 全部
+     *   GET /admin/employees?name=王                → 姓名含「王」
+     *   GET /admin/employees?status=0              → 只看禁用的
+     *   GET /admin/employees?name=王&status=1      → 两个条件同时满足
+     *
+     * 注意这里是 /employees（复数），和上面的 /employee/{id}（单数）不是同一个路径，
+     * Spring 不会把 "employees" 当成 id 去匹配，两者互不影响。
+     */
+    @GetMapping("/employees")
+    public Result<List<Employee>> list(@RequestParam(required = false) String name,
+                                       @RequestParam(required = false) Integer status) {
+        return Result.success(employeeService.list(name, status));
     }
 }
