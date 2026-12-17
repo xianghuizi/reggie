@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -76,5 +77,17 @@ public class EmployeeController {
     public Result<List<Employee>> list(@RequestParam(required = false) String name,
                                        @RequestParam(required = false) Integer status) {
         return Result.success(employeeService.list(name, status));
+    }
+
+    /**
+     * 批量停用账号
+     *
+     * 请求体直接是 id 数组，例如：[2, 3]。
+     * Service 先拦空集合，再由一条 update ... where id in (...) 完成批量停用。
+     */
+    @PutMapping("/employees/disable")
+    public Result<Integer> disable(@RequestBody List<Long> ids) {
+        int count = employeeService.disableByIds(ids);
+        return Result.success("已停用 " + count + " 个账号", count);
     }
 }

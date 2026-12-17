@@ -72,4 +72,18 @@
         where username = #{username}
         <if test="excludeId != null">and id != #{excludeId}</if>
     </select>
+
+    <!--
+      批量停用：一条 update 把集合里所有 id 的 status 置为 0。
+      <foreach> 把 ids 拼成 (?, ?, ?) 形式；空集合不能走到这里，
+      否则会拼出 in () 这种非法 SQL，所以 Service 层先拦了空集合。
+    -->
+    <update id="disableByIds">
+        update employee
+        set status = 0, update_time = now()
+        where id in
+        <foreach collection="ids" item="id" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </update>
 </mapper>

@@ -124,6 +124,20 @@ public class EmployeeService {
     }
 
     /**
+     * 批量停用账号
+     *
+     * 先挡空集合：前端没勾选任何账号时直接报错，
+     * 不能把空集合放进 SQL，否则会拼出 in () 的非法语句；
+     * 不存在的 id 由数据库自然忽略，不影响其它账号。
+     */
+    public int disableByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            throw new BusinessException("请选择要停用的账号");
+        }
+        return employeeMapper.disableByIds(ids);
+    }
+
+    /**
      * 修改密码
      *
      * 必须先验原密码，否则令牌被盗后攻击者可以直接改密占号。

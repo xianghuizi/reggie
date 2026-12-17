@@ -38,4 +38,7 @@ public interface EmployeeMapper {
 
     /** 统计同名账号数量，用于注册时的账号查重 */
     int countByUsername(@Param("username") String username, @Param("excludeId") Long excludeId);
+
+    /** 批量停用：把传入 id 集合的 status 统一置为 0，返回受影响行数 */
+    int disableByIds(@Param("ids") List<Long> ids);
 }

@@ -157,3 +157,37 @@ token: {{adminToken}}
 ### 22. 员工列表 - 姓名 + 状态（两个条件同时满足）
 GET http://localhost:8090/admin/employees?name=店长&status=1
 token: {{adminToken}}
+
+### 23. 批量停用 - 多个账号（正常）
+PUT http://localhost:8090/admin/employees/disable
+Content-Type: application/json
+token: {{adminToken}}
+
+[2, 3]
+
+### 24. 批量停用 - 单个账号（正常）
+PUT http://localhost:8090/admin/employees/disable
+Content-Type: application/json
+token: {{adminToken}}
+
+[2]
+
+### 25. 批量停用 - 存在与不存在的 id 混合（正常，不存在的 id 自动忽略）
+PUT http://localhost:8090/admin/employees/disable
+Content-Type: application/json
+token: {{adminToken}}
+
+[2, 999]
+
+### 26. 批量停用 - 空数组（异常：必须先校验，否则拼出 in () 的非法 SQL）
+PUT http://localhost:8090/admin/employees/disable
+Content-Type: application/json
+token: {{adminToken}}
+
+[]
+
+### 27. 批量停用 - 未带令牌（异常：拦截器直接返回 401）
+PUT http://localhost:8090/admin/employees/disable
+Content-Type: application/json
+
+[2]
